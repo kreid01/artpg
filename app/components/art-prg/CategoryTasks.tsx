@@ -59,6 +59,19 @@ export function CategoryTaskTree({ categories, tasks, reps, projectId }: Props) 
     categoryXpTotals[categoryId] = (categoryXpTotals[categoryId] || 0) + rep.xpValue;
   }
 
+  const isArtProject = projectName === "Art";
+  const is3DCategory = (category: Category) => category.name.trim().toLowerCase() === "3d";
+  const threeDCategory = sortedCategories.find(is3DCategory);
+  const twoDCategories = sortedCategories.filter((category) => !is3DCategory(category));
+  const twoDXp = twoDCategories.reduce(
+    (total, category) => total + (categoryXpTotals[category._id] || 0),
+    0,
+  );
+  const twoDCap = twoDCategories.reduce(
+    (total, category) => total + (category.cap?.value ?? 0),
+    0,
+  );
+
   return (
     <div className="space-y-2">
       {activeAchievement && (
@@ -113,18 +126,54 @@ export function CategoryTaskTree({ categories, tasks, reps, projectId }: Props) 
           </div>
         </button>
       )}
-      {sortedCategories.map(category => (
-        <CategoryBranch
-          key={category._id}
-          projectId={projectId}
-          category={category}
-          tasks={tasks.filter(task => task.categoryId === category._id)}
-          totalXp={categoryXpTotals[category._id] || 0}
-          projectName={projectName}
-          activeAchievementId={activeAchievement?._id}
-        />
-      ))}
+      {isArtProject ? (
+        <>
+          {threeDCategory && (
+            <CategoryBranch
+              projectId={projectId}
+              category={threeDCategory}
+              tasks={tasks.filter((task) => task.categoryId === threeDCategory._id)}
+              totalXp={categoryXpTotals[threeDCategory._id] || 0}
+              projectName={projectName}
+              activeAchievementId={activeAchievement?._id}
+            />
+          )}
+          <Art2DBranch totalXp={twoDXp} cap={twoDCap} />
+        </>
+      ) : (
+        sortedCategories.map(category => (
+          <CategoryBranch
+            key={category._id}
+            projectId={projectId}
+            category={category}
+            tasks={tasks.filter(task => task.categoryId === category._id)}
+            totalXp={categoryXpTotals[category._id] || 0}
+            projectName={projectName}
+            activeAchievementId={activeAchievement?._id}
+          />
+        ))
+      )}
       <CompleteToast setOpenToast={setOpenToast} toastData={toastData} openToast={openToast} />
+    </div>
+  );
+}
+
+function Art2DBranch({ totalXp, cap }: { totalXp: number; cap: number }) {
+  const progress = cap > 0 ? Math.min(totalXp / cap, 1) : 0;
+
+  return (
+    <div className="relative h-12 w-full overflow-hidden rounded-md border border-[#8d6d2c] bg-linear-to-b from-[#1d232b] via-[#171c22] to-[#101419] text-left">
+      <div className="absolute inset-y-0 left-0 overflow-hidden transition-all duration-700" style={{ width: `${progress * 100}%` }}>
+        <div className="h-full bg-linear-to-r from-pink-700 via-pink-600 to-pink-500" />
+        <div className="absolute inset-x-0 top-0 h-1/2 bg-white/15" />
+      </div>
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-white/5 via-transparent to-black/20" />
+      <div className="relative z-10 flex h-full items-center justify-between px-4 py-2">
+        <h3 className="text-sm font-semibold text-white">2D</h3>
+        <div className="text-sm font-semibold text-white">
+          {totalXp.toLocaleString()} / {cap.toLocaleString()}
+        </div>
+      </div>
     </div>
   );
 }
