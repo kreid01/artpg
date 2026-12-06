@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "convex/_generated/api";
 import type { Id } from "convex/_generated/dataModel";
-import { getRankImage, useSkillRankImage, type ProjectName } from "~/constants/levels";
+import { getRankImage, getRankImageForXp, useSkillRankImage, type ProjectName } from "~/constants/levels";
 import { CompleteToast } from "./utils/CompleteToast";
 
 type Category = {
@@ -160,6 +160,7 @@ export function CategoryTaskTree({ categories, tasks, reps, projectId }: Props) 
 
 function Art2DBranch({ totalXp, cap }: { totalXp: number; cap: number }) {
   const progress = cap > 0 ? Math.min(totalXp / cap, 1) : 0;
+  const rankImage = getRankImageForXp(totalXp, cap);
 
   return (
     <div className="relative h-12 w-full overflow-hidden rounded-md border border-[#8d6d2c] bg-linear-to-b from-[#1d232b] via-[#171c22] to-[#101419] text-left">
@@ -170,8 +171,11 @@ function Art2DBranch({ totalXp, cap }: { totalXp: number; cap: number }) {
       <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-white/5 via-transparent to-black/20" />
       <div className="relative z-10 flex h-full items-center justify-between px-4 py-2">
         <h3 className="text-sm font-semibold text-white">2D</h3>
-        <div className="text-sm font-semibold text-white">
-          {totalXp.toLocaleString()} / {cap.toLocaleString()}
+        <div className="flex items-center gap-2">
+          <img className="h-8 w-8" src={rankImage} alt="2D skill rank" />
+          <div className="text-sm font-semibold text-white">
+            {totalXp.toLocaleString()} / {cap.toLocaleString()}
+          </div>
         </div>
       </div>
     </div>

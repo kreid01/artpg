@@ -183,6 +183,16 @@ const generateLevels = (targetXp: number, rewardDict?: Record<number, string>, m
   return levels;
 }
 
+export const getRankImageForXp = (totalXp: number, targetXp: number) => {
+  if (targetXp <= 0) return getRankImage(0);
+
+  const levels = generateLevels(targetXp);
+  const currentLevel =
+    [...levels].reverse().find((level) => totalXp >= level.xp) ?? levels[0];
+
+  return getRankImage(currentLevel.level);
+};
+
 export const useProjectLevels = (projectId: Id<"projects">, maxLevel = 100) => {
   const categories = useQuery(api.projects.getByProject, { projectId });
   const project = useQuery(api.projects.getProjectById, {projectId})
