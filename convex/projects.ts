@@ -276,6 +276,21 @@ export const getAllCompleteReps = query({
   },
 });
 
+export const getCompletedRepActivity = query({
+  args: {
+    projectId: v.id("projects"),
+    completedAfter: v.number(),
+  },
+  handler: async (ctx, { projectId, completedAfter }) => {
+    return await ctx.db
+      .query("reps")
+      .withIndex("by_projectId_and_completedAt", (q) =>
+        q.eq("projectId", projectId).gte("completedAt", completedAfter),
+      )
+      .take(10_000);
+  },
+});
+
 export const getIncompleteReps = query({
   args: {
     projectId: v.id("projects"),

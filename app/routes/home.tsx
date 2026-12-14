@@ -12,6 +12,7 @@ import { getRankImage, useOverallLevels } from "~/constants/levels";
 import clsx from "clsx";
 import { BurgerMenu } from "~/components/art-prg/utils/BurgerMenu";
 import { ProjectCard } from "~/components/art-prg/ProjectCard";
+import { SkillActivityGrid } from "~/components/art-prg/SkillActivityGrid";
 
 export interface ProjectId {
   projectId: Id<"projects">;
@@ -149,6 +150,17 @@ function AllProjectsDashboard({ summaries, onSelect }: { summaries: ProjectSumma
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {summaries.map((project) => ( <ProjectCard key={project._id} onSelect={onSelect} project={project} />))}
+        </div>
+
+        <div className="mt-8">
+          <div className="mb-3 flex items-end justify-between">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-500">Skill activity</p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {summaries.map((project) => (
+              <SkillActivityGrid key={project._id} projectId={project._id} projectName={project.name} />
+            ))}
+          </div>
         </div>
       </div>
     </main>
