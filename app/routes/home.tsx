@@ -90,6 +90,9 @@ function AllProjectsDashboard({ summaries, onSelect }: { summaries: ProjectSumma
   );
   const weeklyXp = summaries.reduce((total, project) => total + project.weeklyXp, 0);
   const weeklyGoal = summaries.reduce((total, project) => total + (project.weeklyGoal ?? 0), 0);
+  const activityProjects = summaries.filter(
+    (project) => project.name.trim().toLowerCase() !== "relationships",
+  );
 
   const overallLevels = useOverallLevels();
 
@@ -153,14 +156,18 @@ function AllProjectsDashboard({ summaries, onSelect }: { summaries: ProjectSumma
         </div>
 
         <div className="mt-8">
-          <div className="mb-3 flex items-end justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-500">Skill activity</p>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {summaries.map((project) => (
-              <SkillActivityGrid key={project._id} projectId={project._id} projectName={project.name} />
-            ))}
-          </div>
+          {activityProjects.length > 0 && (
+            <>
+              <div className="mb-3 flex items-end justify-between">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-500">Skill activity</p>
+              </div>
+              <div className="grid gap-4 lg:grid-cols-2">
+                {activityProjects.map((project) => (
+                  <SkillActivityGrid key={project._id} projectId={project._id} projectName={project.name} />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </main>

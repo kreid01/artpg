@@ -21,7 +21,7 @@ const dateKey = (date: Date) => {
 };
 
 export function SkillActivityGrid({ projectId, projectName }: Props) {
-  const { startDate, days } = useMemo(() => {
+  const { startDate, desktopDays, mobileDays } = useMemo(() => {
     const today = startOfDay(new Date());
     const endOfWeek = new Date(today);
     endOfWeek.setDate(today.getDate() + (6 - today.getDay()));
@@ -31,9 +31,14 @@ export function SkillActivityGrid({ projectId, projectName }: Props) {
 
     return {
       startDate,
-      days: Array.from({ length: 53 * 7 }, (_, index) => {
+      desktopDays: Array.from({ length: 53 * 7 }, (_, index) => {
         const date = new Date(startDate);
         date.setDate(startDate.getDate() + index);
+        return date;
+      }),
+      mobileDays: Array.from({ length: 14 * 7 }, (_, index) => {
+        const date = new Date(endOfWeek);
+        date.setDate(endOfWeek.getDate() - (14 * 7 - 1) + index);
         return date;
       }),
     };
@@ -78,7 +83,7 @@ export function SkillActivityGrid({ projectId, projectName }: Props) {
       <div className="flex items-baseline justify-between gap-3">
         <div>
           <h2 className="font-semibold text-slate-100">{projectName}</h2>
-          <p className="mt-1 text-xs text-slate-500">XP earned over the last year</p>
+          <p className="mt-1 text-xs text-slate-500"><span className="sm:hidden">Recent</span><span className="hidden sm:inline">Yearly</span> XP activity</p>
         </div>
         <div className="flex items-center gap-1 text-[10px] text-slate-500" aria-label="Activity intensity: less to more">
           <span>Less</span>
@@ -89,28 +94,61 @@ export function SkillActivityGrid({ projectId, projectName }: Props) {
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto pb-1">
-        <div className="min-w-max">
-          <div className="grid grid-flow-col grid-rows-7 gap-1">
-            {days.map((date) => {
-              const xp = xpByDay.get(dateKey(date)) ?? 0;
-              const isFuture = date > today;
-              const label = isFuture
-                ? `${formatDate.format(date)}: upcoming`
-                : `${formatDate.format(date)}: ${xp.toLocaleString()} XP earned`;
-
-              return (
-                <div
-                  key={dateKey(date)}
-                  title={label}
-                  aria-label={label}
-                  className={`h-3 w-3 rounded-sm transition-colors sm:h-3.5 sm:w-3.5 ${colourFor(xp, date)}`}
-                />
-              );
-            })}
-          </div>
-        </div>
+      <ActivitySquares
+        days={mobileDays}
+        xpByDay={xpByDay}
+        today={today}
+        formatDate={formatDate}
+        colourFor={colourFor}
+        className="mt-4 grid grid-flow-col grid-rows-7 gap-1 sm:hidden"
+      />
+      <div className="mt-4 hidden overflow-x-auto pb-1 sm:block">
+        <ActivitySquares
+          days={desktopDays}
+          xpByDay={xpByDay}
+          today={today}
+          formatDate={formatDate}
+          colourFor={colourFor}
+          className="grid min-w-max grid-flow-col grid-rows-7 gap-1"
+        />
       </div>
     </section>
+  );
+}
+
+function ActivitySquares({
+  days,
+  xpByDay,
+  today,
+  formatDate,
+  colourFor,
+  className,
+}: {
+  days: Date[];
+  xpByDay: Map<string, number>;
+  today: Date;
+  formatDate: Intl.DateTimeFormat;
+  colourFor: (xp: number, date: Date) => string;
+  className: string;
+}) {
+  return (
+    <div className={className}>
+      {days.map((date) => {
+        const xp = xpByDay.get(dateKey(date)) ?? 0;
+        const isFuture = date > today;
+        const label = isFuture
+          ? `${formatDate.format(date)}: upcoming`
+          : `${formatDate.format(date)}: ${xp.toLocaleString()} XP earned`;
+
+        return (
+          <div
+            key={dateKey(date)}
+            title={label}
+            aria-label={label}
+            className={`h-4 w-4 rounded-sm transition-colors sm:h-3.5 sm:w-3.5 ${colourFor(xp, date)}`}
+          />
+        );
+      })}
+    </div>
   );
 }
